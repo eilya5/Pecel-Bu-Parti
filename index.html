@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Makan Bu Parti</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#beranda" class="logo">♣ <span>Bu Parti</span><b>.</b></a>
+
+            <nav class="nav-menu">
+                <a href="#beranda" class="active">Beranda</a>
+                <a href="#tentang">Tentang Kami</a>
+                <a href="#kontak">Kontak</a>
+                <a href="login.html" class="login-button">♟ Login Karyawan</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero" id="beranda">
+            <div class="hero-container">
+                <div class="hero-text">
+                    <p class="eyebrow">SELAMAT DATANG DI</p>
+                    <h1>Rumah Makan<br><span>Bu Parti</span></h1>
+                    <p class="hero-description">
+                        Nikmati hidangan lezat dengan cita rasa rumahan
+                        yang menghadirkan kehangatan di setiap sajian.
+                    </p>
+                </div>
+
+                <div class="hero-image">
+                    <img
+                        src="image/Tempat/Rumah Makan.png"
+                        alt="Rumah Makan Bu Parti"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="image-caption">
+                        Foto Rumah Makan Bu Parti
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DAFTAR MENU -->
+        <section class="menu-section" id="menu">
+            <div class="menu-container">
+
+                <section class="category-section">
+                    <div class="category-heading">
+                        <span></span>
+                        <h2>Menu Makanan</h2>
+                        <span></span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <button class="slider-button prev" aria-label="Menu sebelumnya">‹</button>
+                        <div class="menu-slider" id="makanan-slider"></div>
+                        <button class="slider-button next" aria-label="Menu berikutnya">›</button>
+                    </div>
+                </section>
+
+                <section class="category-section">
+                    <div class="category-heading">
+                        <span></span>
+                        <h2>Menu Lauk</h2>
+                        <span></span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <button class="slider-button prev" aria-label="Lauk sebelumnya">‹</button>
+                        <div class="menu-slider" id="lauk-slider"></div>
+                        <button class="slider-button next" aria-label="Lauk berikutnya">›</button>
+                    </div>
+                </section>
+
+                <section class="category-section">
+                    <div class="category-heading">
+                        <span></span>
+                        <h2>Menu Minuman</h2>
+                        <span></span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <button class="slider-button prev" aria-label="Minuman sebelumnya">‹</button>
+                        <div class="menu-slider" id="minuman-slider"></div>
+                        <button class="slider-button next" aria-label="Minuman berikutnya">›</button>
+                    </div>
+                </section>
+
+            </div>
+        </section>
+
+        <!-- INFORMASI RESTORAN -->
+        <section class="information-section" id="tentang">
+            <div class="information-container">
+
+                <div class="about-box">
+                    <p class="eyebrow">KENALI KAMI</p>
+                    <h2>Rumah Makan Bu Parti</h2>
+                    <p>
+                        Rumah Makan Bu Parti hadir untuk menyediakan pilihan
+                        hidangan bagi pelanggan. Menyajikan berbagai menu
+                        makanan dan minuman dengan cita rasa rumahan,
+                        harga terjangkau, dan suasana yang nyaman.
+                    </p>
+                </div>
+
+                <div class="hours-box">
+                    <p>◷ &nbsp; Jam Operasional</p>
+                    <h2>06.30 – 21.00 WIB</h2>
+                    <span>Setiap Hari</span>
+                </div>
+
+                <div class="contact-box" id="kontak">
+                    <p class="eyebrow">KUNJUNGI KAMI</p>
+                    <h2>Temukan Rumah Makan Bu Parti</h2>
+                    <p>Silakan hubungi kami atau lihat lokasi melalui Google Maps.</p>
+
+                    <div class="contact-buttons">
+                        <a
+                            href="https://wa.me/6281330145017"
+                            target="_blank"
+                            class="whatsapp-button"
+                        >☏ Hubungi WhatsApp</a>
+
+                        <a
+                            href="https://www.google.com/maps/place/Mrs.+Parti+Nasi+Pecel+3/@-7.6004272,111.4426133,15.25z/data=!4m6!3m5!1s0x2e799529773a5d2b:0x56b11ccd0b9f8018!8m2!3d-7.6008479!4d111.4414225!16s%2Fg%2F11s615x0y6?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D"
+                            target="_blank"
+                            class="location-button"
+                        >📍 Lihat Lokasi</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 Rumah Makan Bu Parti. Seluruh hak cipta dilindungi.
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

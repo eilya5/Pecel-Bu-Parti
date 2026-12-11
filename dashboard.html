@@ -1,0 +1,943 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Rumah Makan Bu Parti</title>
+
+<!-- Library untuk membuat file Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f7f3ed;
+    color: #3e2b20;
+}
+
+header {
+    background: #4b2e20;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logout {
+    background: #d9ad69;
+    color: #3e2b20;
+    padding: 10px 17px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+.judul {
+    margin-bottom: 20px;
+}
+
+.judul h1 {
+    margin-bottom: 7px;
+}
+
+.ringkasan {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.box, .panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000d;
+}
+
+.box p {
+    color: #806e61;
+    margin-bottom: 10px;
+}
+
+.box h2 {
+    color: #70452d;
+}
+
+.panel {
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    margin-bottom: 18px;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.menu-kategori {
+    background: #faf7f2;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.menu-kategori h3 {
+    color: #70452d;
+    border-bottom: 1px solid #e5d8ca;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+}
+
+.menu-item, .keranjang-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #eee5dc;
+}
+
+.menu-item p, .keranjang-item p {
+    font-weight: bold;
+}
+
+.menu-item small, .keranjang-item small {
+    display: block;
+    color: #806e61;
+    margin-top: 4px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-weight: bold;
+}
+
+.btn-tambah {
+    background: #70452d;
+    color: white;
+}
+
+.btn-hapus {
+    background: #f4dddd;
+    color: #a52a2a;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 0;
+    font-size: 20px;
+    font-weight: bold;
+    border-top: 2px solid #e5d8ca;
+    margin-top: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d8c9bb;
+    border-radius: 7px;
+    background: white;
+}
+
+.btn-simpan {
+    width: 100%;
+    background: #4b2e20;
+    color: white;
+    padding: 14px;
+}
+
+.btn-excel {
+    background: #267346;
+    color: white;
+    padding: 13px 18px;
+}
+
+.tabel-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #eee5dc;
+    font-size: 14px;
+}
+
+th {
+    background: #f4eee7;
+}
+
+.kosong {
+    text-align: center;
+    color: #806e61;
+    padding: 25px;
+}
+
+.info-excel {
+    background: #edf5ee;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    line-height: 1.6;
+    color: #315d3b;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #806e61;
+}
+
+@media (max-width: 800px) {
+    .ringkasan {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .menu-grid, .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 0 12px;
+    }
+
+    .panel {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Rumah Makan Bu Parti | Kasir</h2>
+    <a href="login.html" class="logout">Keluar</a>
+</header>
+
+<div class="container">
+
+    <div class="judul">
+        <h1>Dashboard Kasir</h1>
+        <p id="tanggalHariIni"></p>
+    </div>
+
+    <!-- RINGKASAN -->
+    <div class="ringkasan">
+        <div class="box">
+            <p>Transaksi Hari Ini</p>
+            <h2 id="jumlahTransaksi">0</h2>
+        </div>
+
+        <div class="box">
+            <p>Pemasukan Hari Ini</p>
+            <h2 id="pemasukanHariIni">Rp0</h2>
+        </div>
+
+        <div class="box">
+            <p>Total Seluruh Transaksi</p>
+            <h2 id="totalTransaksi">0</h2>
+        </div>
+    </div>
+
+    <!-- DAFTAR MENU -->
+    <section class="panel">
+        <h2>Daftar Menu</h2>
+        <div class="menu-grid" id="daftarMenu"></div>
+    </section>
+
+    <!-- KERANJANG -->
+    <section class="panel">
+        <h2>Pesanan Pelanggan</h2>
+
+        <div id="keranjang">
+            <p class="kosong">Belum ada pesanan.</p>
+        </div>
+
+        <div class="total">
+            <span>Total Pembayaran</span>
+            <span id="totalHarga">Rp0</span>
+        </div>
+
+        <div class="form-grid">
+            <div>
+                <label for="pembayaran">Metode Pembayaran</label>
+                <select id="pembayaran">
+                    <option value="Tunai">Tunai</option>
+                    <option value="QRIS">QRIS</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="uangDiterima">Uang Diterima (Rp)</label>
+                <input type="number" id="uangDiterima"
+                    min="0" placeholder="Masukkan nominal">
+            </div>
+        </div>
+
+        <p id="keteranganKembalian" style="margin-bottom:15px;font-weight:bold;">
+            Kembalian: Rp0
+        </p>
+
+        <button class="btn-simpan" onclick="simpanTransaksi()">
+            Simpan Transaksi
+        </button>
+    </section>
+
+    <!-- RIWAYAT HARIAN -->
+    <section class="panel">
+        <h2>Riwayat Transaksi Hari Ini</h2>
+        
+        <div class="tabel-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Pesanan</th>
+                        <th>Total</th>
+                        <th>Pembayaran</th>
+                    </tr>
+                </thead>
+                <tbody id="riwayat"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- EKSPOR EXCEL -->
+    <section class="panel">
+        <div style="max-width:300px;margin-bottom:15px;">
+            <label for="tahunLaporan">Pilih Tahun Laporan</label>
+            <input type="number" id="tahunLaporan" min="2000" max="2100">
+        </div>
+
+        <button class="btn-excel" onclick="eksporExcel()">
+            Ekspor Laporan Tahunan (.xlsx)
+        </button>
+    </section>
+
+</div>
+
+<footer>
+    Rumah Makan Bu Parti &copy; 2026
+</footer>
+
+<script>
+
+// ======================================
+// DAFTAR MENU
+// ======================================
+
+const menu = [
+    {nama:"Nasi Pecel", harga:12000, kategori:"Menu Makanan"},
+    {nama:"Nasi Putih", harga:5000, kategori:"Menu Makanan"},
+    {nama:"Nasi Campur", harga:16000, kategori:"Menu Makanan"},
+    {nama:"Nasi Pecel-Campur", harga:18000, kategori:"Menu Makanan"},
+    {nama:"Nasi Sayur", harga:14000, kategori:"Menu Makanan"},
+
+    {nama:"Telur Sayur", harga:7000, kategori:"Menu Lauk"},
+    {nama:"Paru", harga:18000, kategori:"Menu Lauk"},
+    {nama:"Ayam Bakar/Goreng", harga:18000, kategori:"Menu Lauk"},
+    {nama:"Udang Goreng", harga:25000, kategori:"Menu Lauk"},
+    {nama:"Bandeng Presto", harga:20000, kategori:"Menu Lauk"},
+    {nama:"Lele Goreng Tepung", harga:15000, kategori:"Menu Lauk"},
+    {nama:"Ayam Asam Manis", harga:18000, kategori:"Menu Lauk"},
+    {nama:"Kikil Sapi", harga:15000, kategori:"Menu Lauk"},
+    {nama:"Rempelo Ati (1 pasang)", harga:10000, kategori:"Menu Lauk"},
+    {nama:"Wader (1 porsi)", harga:12000, kategori:"Menu Lauk"},
+    {nama:"Bakso", harga:12000, kategori:"Menu Lauk"},
+    {nama:"Gorengan", harga:2000, kategori:"Menu Lauk"},
+    {nama:"Tahu Bacem", harga:3000, kategori:"Menu Lauk"},
+
+    {nama:"Teh", harga:5000, kategori:"Menu Minuman"},
+    {nama:"Jeruk", harga:7000, kategori:"Menu Minuman"},
+    {nama:"Es Dawet", harga:8000, kategori:"Menu Minuman"},
+    {nama:"Es Jenang", harga:8000, kategori:"Menu Minuman"},
+    {nama:"Es Jenang Campur", harga:10000, kategori:"Menu Minuman"},
+    {nama:"Kopi", harga:7000, kategori:"Menu Minuman"}
+];
+
+// ======================================
+// PENYIMPANAN
+// ======================================
+
+let keranjang = [];
+
+let transaksi = JSON.parse(
+    localStorage.getItem("transaksiBuParti") || "[]"
+);
+
+const namaBulan = [
+    "Januari", "Februari", "Maret", "April",
+    "Mei", "Juni", "Juli", "Agustus",
+    "September", "Oktober", "November", "Desember"
+];
+
+// ======================================
+// FORMAT RUPIAH DAN TANGGAL
+// ======================================
+
+function rupiah(angka) {
+    return "Rp" + Number(angka || 0).toLocaleString("id-ID");
+}
+
+function tanggalLokal(tanggal) {
+    const d = new Date(tanggal);
+
+    const tahun = d.getFullYear();
+    const bulan = String(d.getMonth()+1).padStart(2,"0");
+    const hari = String(d.getDate()).padStart(2,"0");
+
+    return `${tahun}-${bulan}-${hari}`;
+}
+
+function tahunTransaksi(t) {
+    return new Date(t.tanggal).getFullYear();
+}
+
+function tampilkanTanggal() {
+    document.getElementById("tanggalHariIni").textContent =
+        new Date().toLocaleDateString("id-ID", {
+            weekday:"long",
+            day:"numeric",
+            month:"long",
+            year:"numeric"
+        });
+}
+
+// ======================================
+// MENU
+// ======================================
+
+function isiPilihanMenu() {
+    const tempat = document.getElementById("daftarMenu");
+    const kategori = [
+        "Menu Makanan",
+        "Menu Lauk",
+        "Menu Minuman"
+    ];
+
+    tempat.innerHTML = "";
+
+    kategori.forEach(k => {
+        const daftar = menu.filter(item => item.kategori === k);
+
+        let html = `
+            <div class="menu-kategori">
+                <h3>${k}</h3>
+        `;
+
+        daftar.forEach(item => {
+            html += `
+                <div class="menu-item">
+                    <div>
+                        <p>${item.nama}</p>
+                        <small>${rupiah(item.harga)}</small>
+                    </div>
+                    <button class="btn-tambah"
+                        onclick="tambahKeranjang('${item.nama}')">+</button>
+                </div>
+            `;
+        });
+
+        html += "</div>";
+        tempat.innerHTML += html;
+    });
+}
+
+// ======================================
+// KERANJANG
+// ======================================
+
+function tambahKeranjang(nama) {
+    const item = menu.find(m => m.nama === nama);
+    const ada = keranjang.find(m => m.nama === nama);
+
+    if (ada) {
+        ada.jumlah++;
+    } else {
+        keranjang.push({
+            nama:item.nama,
+            harga:item.harga,
+            jumlah:1
+        });
+    }
+
+    tampilkanKeranjang();
+}
+
+function hapusKeranjang(nama) {
+    keranjang = keranjang.filter(m => m.nama !== nama);
+    tampilkanKeranjang();
+}
+
+function hitungTotal() {
+    return keranjang.reduce(
+        (total,item) => total + item.harga * item.jumlah,
+        0
+    );
+}
+
+function tampilkanKeranjang() {
+    const tempat = document.getElementById("keranjang");
+
+    if (keranjang.length === 0) {
+        tempat.innerHTML =
+            '<p class="kosong">Belum ada pesanan.</p>';
+    } else {
+        tempat.innerHTML = "";
+
+        keranjang.forEach(item => {
+            tempat.innerHTML += `
+                <div class="keranjang-item">
+                    <div>
+                        <p>${item.nama}</p>
+                        <small>${item.jumlah} x ${rupiah(item.harga)}</small>
+                    </div>
+
+                    <div>
+                        <strong>${rupiah(item.harga * item.jumlah)}</strong>
+                        <button class="btn-hapus"
+                            onclick="hapusKeranjang('${item.nama}')">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById("totalHarga").textContent =
+        rupiah(hitungTotal());
+
+    hitungKembalian();
+}
+
+// ======================================
+// PEMBAYARAN DAN KEMBALIAN
+// ======================================
+
+function hitungKembalian() {
+    const total = hitungTotal();
+    const metode = document.getElementById("pembayaran").value;
+    const uang = Number(document.getElementById("uangDiterima").value);
+
+    const keterangan =
+        document.getElementById("keteranganKembalian");
+
+    if (metode !== "Tunai") {
+        keterangan.textContent = "Kembalian: Rp0";
+        return;
+    }
+
+    if (uang === 0) {
+        keterangan.textContent = "Masukkan uang yang diterima.";
+    } else if (uang < total) {
+        keterangan.textContent =
+            "Uang kurang: " + rupiah(total-uang);
+    } else {
+        keterangan.textContent =
+            "Kembalian: " + rupiah(uang-total);
+    }
+}
+
+document.getElementById("uangDiterima")
+    .addEventListener("input", hitungKembalian);
+
+document.getElementById("pembayaran")
+    .addEventListener("change", hitungKembalian);
+
+// ======================================
+// SIMPAN TRANSAKSI
+// ======================================
+
+function simpanTransaksi() {
+    if (keranjang.length === 0) {
+        alert("Silakan pilih menu terlebih dahulu.");
+        return;
+    }
+
+    const total = hitungTotal();
+    const metode = document.getElementById("pembayaran").value;
+    const uang = Number(
+        document.getElementById("uangDiterima").value
+    );
+
+    if (metode === "Tunai" && uang < total) {
+        alert("Uang yang diterima belum mencukupi.");
+        return;
+    }
+
+    const data = {
+        id:Date.now(),
+        tanggal:new Date().toISOString(),
+
+        pesanan:keranjang.map(item => ({
+            nama:item.nama,
+            harga:item.harga,
+            jumlah:item.jumlah
+        })),
+
+        total:total,
+        pembayaran:metode,
+        uangDiterima:metode === "Tunai" ? uang : total,
+        kembalian:metode === "Tunai" ? uang-total : 0
+    };
+
+    transaksi.push(data);
+
+    // Menyimpan seluruh arsip transaksi.
+    // Tidak ada penghapusan saat bulan berganti.
+    localStorage.setItem(
+        "transaksiBuParti",
+        JSON.stringify(transaksi)
+    );
+
+    alert("Transaksi berhasil disimpan!");
+
+    keranjang = [];
+
+    document.getElementById("uangDiterima").value = "";
+    document.getElementById("pembayaran").value = "Tunai";
+
+    tampilkanKeranjang();
+    tampilkanRiwayat();
+    tampilkanRingkasan();
+}
+
+// ======================================
+// RIWAYAT HARIAN DI WEBSITE
+// ======================================
+
+function tampilkanRiwayat() {
+    const hariIni = tanggalLokal(new Date());
+
+    const dataHariIni = transaksi.filter(t =>
+        tanggalLokal(t.tanggal) === hariIni
+    );
+
+    const tbody = document.getElementById("riwayat");
+    tbody.innerHTML = "";
+
+    if (dataHariIni.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="kosong">
+                    Belum ada transaksi hari ini.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    dataHariIni.slice().reverse().forEach(t => {
+        const waktu = new Date(t.tanggal)
+            .toLocaleTimeString("id-ID");
+
+        const pesanan = t.pesanan.map(item =>
+            `${item.nama} (${item.jumlah})`
+        ).join(", ");
+
+        const tr = document.createElement("tr");
+
+        [waktu, pesanan, rupiah(t.total), t.pembayaran]
+            .forEach(nilai => {
+                const td = document.createElement("td");
+                td.textContent = nilai;
+                tr.appendChild(td);
+            });
+
+        tbody.appendChild(tr);
+    });
+}
+
+// ======================================
+// RINGKASAN DASHBOARD
+// ======================================
+
+function tampilkanRingkasan() {
+    const hariIni = tanggalLokal(new Date());
+
+    const dataHariIni = transaksi.filter(t =>
+        tanggalLokal(t.tanggal) === hariIni
+    );
+
+    const pemasukan = dataHariIni.reduce(
+        (total,t) => total + Number(t.total || 0),
+        0
+    );
+
+    document.getElementById("jumlahTransaksi").textContent =
+        dataHariIni.length;
+
+    document.getElementById("pemasukanHariIni").textContent =
+        rupiah(pemasukan);
+
+    document.getElementById("totalTransaksi").textContent =
+        transaksi.length;
+}
+
+// ======================================
+// MEMBUAT LAPORAN EXCEL 13 SHEET
+// ======================================
+
+function eksporExcel() {
+
+    if (typeof XLSX === "undefined") {
+        alert("Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+        return;
+    }
+
+    const tahun = Number(
+        document.getElementById("tahunLaporan").value
+    );
+
+    if (!Number.isInteger(tahun) || tahun < 2000 || tahun > 2100) {
+        alert("Masukkan tahun laporan yang valid.");
+        return;
+    }
+
+    // Mengambil transaksi pada tahun yang dipilih.
+    const dataTahun = transaksi.filter(t =>
+        tahunTransaksi(t) === tahun
+    );
+
+    // Membuat workbook baru.
+    const wb = XLSX.utils.book_new();
+
+    // Data rekap tahunan.
+    const rekap = [
+        ["LAPORAN KEUANGAN RUMAH MAKAN BU PARTI"],
+        [`TAHUN ${tahun}`],
+        [],
+        ["No", "Bulan", "Jumlah Transaksi", "Total Pemasukan"]
+    ];
+
+    let totalTransaksiTahunan = 0;
+    let totalPemasukanTahunan = 0;
+
+    // Membuat 12 sheet bulanan.
+    namaBulan.forEach((bulan, index) => {
+
+        const nomorBulan = index + 1;
+
+        const dataBulan = dataTahun.filter(t =>
+            new Date(t.tanggal).getMonth() + 1 === nomorBulan
+        );
+
+        let pemasukanBulan = 0;
+
+        const isiSheet = [
+            [`LAPORAN TRANSAKSI BULAN ${bulan.toUpperCase()}`],
+            [`RUMAH MAKAN BU PARTI - ${tahun}`],
+            [],
+            [
+                "No",
+                "Tanggal",
+                "Waktu",
+                "Pesanan",
+                "Total",
+                "Pembayaran",
+                "Uang Diterima",
+                "Kembalian"
+            ]
+        ];
+
+        dataBulan.sort(
+            (a,b) => new Date(a.tanggal) - new Date(b.tanggal)
+        );
+
+        dataBulan.forEach((t, i) => {
+
+            const tanggal = tanggalLokal(t.tanggal);
+            const waktu = new Date(t.tanggal)
+                .toLocaleTimeString("id-ID");
+
+            const pesanan = t.pesanan.map(item =>
+                `${item.nama} (${item.jumlah})`
+            ).join(", ");
+
+            isiSheet.push([
+                i + 1,
+                tanggal,
+                waktu,
+                pesanan,
+                Number(t.total || 0),
+                t.pembayaran || "-",
+                Number(t.uangDiterima ?? t.total ?? 0),
+                Number(t.kembalian ?? 0)
+            ]);
+
+            pemasukanBulan += Number(t.total || 0);
+        });
+
+        // Ringkasan pada bagian bawah sheet bulanan.
+        isiSheet.push([]);
+        isiSheet.push([
+            "",
+            "",
+            "",
+            "TOTAL TRANSAKSI",
+            dataBulan.length
+        ]);
+        isiSheet.push([
+            "",
+            "",
+            "",
+            "TOTAL PEMASUKAN",
+            pemasukanBulan
+        ]);
+
+        // Menambahkan sheet bulan.
+        const ws = XLSX.utils.aoa_to_sheet(isiSheet);
+
+        ws["!cols"] = [
+            {wch:7},
+            {wch:15},
+            {wch:15},
+            {wch:40},
+            {wch:18},
+            {wch:15},
+            {wch:20},
+            {wch:18}
+        ];
+
+        XLSX.utils.book_append_sheet(wb, ws, bulan);
+
+        // Memasukkan hasil bulan ke rekap tahunan.
+        rekap.push([
+            index + 1,
+            bulan,
+            dataBulan.length,
+            pemasukanBulan
+        ]);
+
+        totalTransaksiTahunan += dataBulan.length;
+        totalPemasukanTahunan += pemasukanBulan;
+    });
+
+    // Total tahunan.
+    rekap.push([]);
+    rekap.push([
+        "",
+        "TOTAL TAHUNAN",
+        totalTransaksiTahunan,
+        totalPemasukanTahunan
+    ]);
+
+    // Membuat sheet rekap tahunan.
+    const wsRekap = XLSX.utils.aoa_to_sheet(rekap);
+
+    wsRekap["!cols"] = [
+        {wch:10},
+        {wch:20},
+        {wch:22},
+        {wch:25}
+    ];
+
+    XLSX.utils.book_append_sheet(
+        wb,
+        wsRekap,
+        "Rekap Tahunan"
+    );
+
+    // Mengatur urutan sheet agar rekap tahunan berada di depan.
+    wb.SheetNames = [
+        "Rekap Tahunan",
+        ...namaBulan
+    ];
+
+    // Mengunduh satu workbook Excel.
+    XLSX.writeFile(
+        wb,
+        `Laporan_Keuangan_Bu_Parti_${tahun}.xlsx`
+    );
+}
+
+// ======================================
+// MEMUAT DASHBOARD
+// ======================================
+
+function muatDashboard() {
+
+    tampilkanTanggal();
+    isiPilihanMenu();
+    tampilkanKeranjang();
+    tampilkanRiwayat();
+    tampilkanRingkasan();
+
+    // Tahun laporan otomatis mengikuti tahun sekarang.
+    document.getElementById("tahunLaporan").value =
+        new Date().getFullYear();
+}
+
+muatDashboard();
+
+// Memperbarui riwayat jika tanggal berganti
+// meskipun halaman masih terbuka.
+let tanggalTerakhir = tanggalLokal(new Date());
+
+setInterval(() => {
+
+    const hariSekarang = tanggalLokal(new Date());
+
+    if (hariSekarang !== tanggalTerakhir) {
+        tanggalTerakhir = hariSekarang;
+
+        tampilkanTanggal();
+        tampilkanRiwayat();
+        tampilkanRingkasan();
+    }
+
+}, 30000);
+
+</script>
+
+</body>
+</html>
