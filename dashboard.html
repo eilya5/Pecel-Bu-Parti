@@ -870,12 +870,15 @@ async function kirimWhatsApp(t) {
         const file = new File([blob], namaFile, { type: "image/png" });
 
         if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            // Bagikan FILE GAMBAR, bukan teks struk. Pada perangkat yang mendukung,
+            // pilih WhatsApp pada menu berbagi lalu pilih chat pelanggan.
             await navigator.share({
                 files: [file],
-                title: "Bukti Transaksi Rumah Makan Bu Parti",
-                text: "Bukti transaksi Rumah Makan Bu Parti. Silakan pilih kontak pelanggan di WhatsApp."
+                title: "Bukti Transaksi Rumah Makan Bu Parti"
             });
         } else {
+            // WhatsApp melalui tautan wa.me tidak dapat menerima lampiran gambar
+            // secara otomatis. Unduh gambar, buka chat kosong, lalu lampirkan PNG.
             const urlGambar = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = urlGambar;
@@ -885,9 +888,8 @@ async function kirimWhatsApp(t) {
             a.remove();
             setTimeout(() => URL.revokeObjectURL(urlGambar), 60000);
 
-            const pesan = "Berikut bukti transaksi Rumah Makan Bu Parti. Terima kasih telah berkunjung.";
-            window.open("https://wa.me/" + nomor + "?text=" + encodeURIComponent(pesan), "_blank");
-            alert("Gambar bukti sudah diunduh. Di WhatsApp, lampirkan gambar PNG yang baru diunduh lalu tekan Kirim.");
+            window.open("https://wa.me/" + nomor, "_blank");
+            alert("Gambar bukti transaksi sudah diunduh. Pada WhatsApp, tekan ikon lampiran, pilih Foto/Video atau Dokumen, lalu pilih file " + namaFile + " dan kirim. Struk tidak akan diketik sebagai pesan.");
         }
     } catch (error) {
         if (error && error.name === "AbortError") return;
