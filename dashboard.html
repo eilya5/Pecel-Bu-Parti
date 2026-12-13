@@ -308,6 +308,14 @@ footer {
 
         <div class="form-grid">
             <div>
+                <label for="namaPembeli">Nama Pembeli</label>
+                <input type="text" id="namaPembeli" placeholder="Masukkan nama pelanggan">
+            </div>
+            <div>
+                <label for="waPembeli">Nomor WhatsApp Pembeli</label>
+                <input type="tel" id="waPembeli" placeholder="Contoh: 081234567890">
+            </div>
+            <div>
                 <label for="pembayaran">Metode Pembayaran</label>
                 <select id="pembayaran">
                     <option value="Tunai">Tunai</option>
@@ -329,6 +337,10 @@ footer {
         <button class="btn-simpan" onclick="simpanTransaksi()">
             Simpan Transaksi
         </button>
+        <div id="aksiTransaksiTerakhir" style="display:none;margin-top:12px;gap:10px;flex-wrap:wrap;">
+            <button class="btn-tambah" onclick="cetakStruk(transaksiTerakhir)">Cetak Struk</button>
+            <button style="background:#16845b;color:white;" onclick="kirimWhatsApp(transaksiTerakhir)">Kirim Bukti via WhatsApp</button>
+        </div>
     </section>
 
     <!-- RIWAYAT HARIAN -->
@@ -409,6 +421,7 @@ const menu = [
 // ======================================
 
 let keranjang = [];
+let transaksiTerakhir = null;
 
 let transaksi = JSON.parse(
     localStorage.getItem("transaksiBuParti") || "[]"
@@ -609,6 +622,20 @@ function simpanTransaksi() {
     const uang = Number(
         document.getElementById("uangDiterima").value
     );
+    const namaPembeli = document.getElementById("namaPembeli").value.trim();
+    const waPembeli = normalisasiNomorWA(document.getElementById("waPembeli").value);
+
+    if (!namaPembeli) {
+        alert("Masukkan nama pembeli terlebih dahulu.");
+        document.getElementById("namaPembeli").focus();
+        return;
+    }
+
+    if (!waPembeli) {
+        alert("Masukkan nomor WhatsApp pembeli yang valid. Contoh: 081234567890.");
+        document.getElementById("waPembeli").focus();
+        return;
+    }
 
     if (metode === "Tunai" && uang < total) {
         alert("Uang yang diterima belum mencukupi.");
@@ -618,6 +645,8 @@ function simpanTransaksi() {
     const data = {
         id:Date.now(),
         tanggal:new Date().toISOString(),
+        namaPembeli:namaPembeli,
+        waPembeli:waPembeli,
 
         pesanan:keranjang.map(item => ({
             nama:item.nama,
@@ -640,13 +669,15 @@ function simpanTransaksi() {
         JSON.stringify(transaksi)
     );
 
-    // Cetak struk gabungan setelah transaksi berhasil disimpan.
-    cetakStruk(data);
+    transaksiTerakhir = data;
+    document.getElementById("aksiTransaksiTerakhir").style.display = "flex";
 
-    alert("Transaksi berhasil disimpan!");
+    alert("Transaksi berhasil disimpan. Struk dapat dicetak atau dikirim melalui WhatsApp.");
 
     keranjang = [];
 
+    document.getElementById("namaPembeli").value = "";
+    document.getElementById("waPembeli").value = "";
     document.getElementById("uangDiterima").value = "";
     document.getElementById("pembayaran").value = "Tunai";
 
@@ -703,6 +734,14 @@ function tampilkanRiwayat() {
         tombolCetak.textContent = "Cetak";
         tombolCetak.onclick = () => cetakStruk(t);
         aksi.appendChild(tombolCetak);
+
+        const tombolWA = document.createElement("button");
+        tombolWA.className = "btn-tambah";
+        tombolWA.style.background = "#16845b";
+        tombolWA.style.marginLeft = "5px";
+        tombolWA.textContent = "WhatsApp";
+        tombolWA.onclick = () => kirimWhatsApp(t);
+        aksi.appendChild(tombolWA);
         tr.appendChild(aksi);
 
         tbody.appendChild(tr);
@@ -713,22 +752,92 @@ function tampilkanRiwayat() {
 // CETAK STRUK GABUNGAN PESANAN & PEMBAYARAN
 // ======================================
 
+function normalisasiNomorWA(nomor) {
+    let n = String(nomor || "").replace(/[^0-9]/g, "");
+    if (n.startsWith("0")) n = "62" + n.slice(1);
+    if (n.startsWith("8")) n = "62" + n;
+    if (!n.startsWith("62") || n.length < 10 || n.length > 15) return "";
+    return n;
+}
+
+function formatTanggalStruk(tanggal) {
+    const d = new Date(tanggal);
+    return d.toLocaleDateString("id-ID", {
+        weekday:"long", day:"numeric", month:"long", year:"numeric"
+    });
+}
+
+function nomorTransaksi(t) {
+    const d = new Date(t.tanggal);
+    const tanggal = d.getFullYear().toString() +
+        String(d.getMonth()+1).padStart(2,"0") +
+        String(d.getDate()).padStart(2,"0");
+    return "BP" + tanggal + String(t.id).slice(-5);
+}
+
+function teksBuktiTransaksi(t) {
+    const baris = t.pesanan.map(item =>
+        item.nama + "\\n" +
+        item.jumlah + " x " + rupiah(item.harga) +
+        " = " + rupiah(item.harga * item.jumlah)
+    ).join("\\n\\n");
+
+    return [
+        "*RUMAH MAKAN BU PARTI*",
+        "Jl. / alamat rumah makan",
+        "Telp. 0813-3014-5017",
+        "--------------------------------",
+        "No. " + nomorTransaksi(t),
+        "Tgl. " + formatTanggalStruk(t.tanggal),
+        "Pembeli: " + (t.namaPembeli || "Pelanggan"),
+        "No. WA: " + (t.waPembeli || "-"),
+        "--------------------------------",
+        baris,
+        "--------------------------------",
+        "Subtotal: " + rupiah(t.total),
+        "*TOTAL: " + rupiah(t.total) + "*",
+        "Metode: " + t.pembayaran,
+        "Uang diterima: " + rupiah(t.uangDiterima),
+        "Kembalian: " + rupiah(t.kembalian),
+        "--------------------------------",
+        "Terima kasih telah berkunjung.",
+        "Kami tunggu kunjungan Anda kembali."
+    ].join("\\n");
+}
+
+function kirimWhatsApp(t) {
+    if (!t) {
+        alert("Data transaksi tidak ditemukan.");
+        return;
+    }
+    const nomor = normalisasiNomorWA(t.waPembeli);
+    if (!nomor) {
+        alert("Nomor WhatsApp pelanggan belum tersedia atau tidak valid.");
+        return;
+    }
+    const url = "https://wa.me/" + nomor + "?text=" +
+        encodeURIComponent(teksBuktiTransaksi(t));
+    window.open(url, "_blank");
+}
+
 function cetakStruk(transaksiData) {
     const t = transaksiData;
-    const jendelaCetak = window.open("", "_blank", "width=420,height=700");
-
-    if (!jendelaCetak) {
-        alert("Jendela cetak diblokir browser. Izinkan pop-up untuk website ini, lalu klik Cetak pada riwayat transaksi.");
+    if (!t) {
+        alert("Data transaksi tidak ditemukan.");
         return;
     }
 
-    const nomor = String(t.id);
-    const tanggal = new Date(t.tanggal).toLocaleString("id-ID");
+    const jendelaCetak = window.open("", "_blank", "width=420,height=700");
+    if (!jendelaCetak) {
+        alert("Jendela cetak diblokir browser. Izinkan pop-up untuk website ini.");
+        return;
+    }
+
     const rincian = t.pesanan.map(item => `
-        <tr>
-            <td>${item.nama}<br><small>${item.jumlah} x ${rupiah(item.harga)}</small></td>
-            <td class="angka">${rupiah(item.harga * item.jumlah)}</td>
-        </tr>
+        <div class="item">
+            <strong>${item.nama}</strong>
+            <div class="baris"><span>${item.jumlah} x ${rupiah(item.harga)}</span><span>${rupiah(item.harga * item.jumlah)}</span></div>
+        </div>
     `).join("");
 
     jendelaCetak.document.write(`
@@ -738,60 +847,50 @@ function cetakStruk(transaksiData) {
             <meta charset="UTF-8">
             <title>Struk Rumah Makan Bu Parti</title>
             <style>
-                * { box-sizing: border-box; }
+                * { box-sizing:border-box; }
                 body {
-                    width: 300px;
-                    margin: 0 auto;
-                    padding: 16px 10px;
-                    color: #222;
-                    font-family: Arial, sans-serif;
-                    font-size: 12px;
+                    width:300px; margin:0 auto; padding:12px 8px;
+                    color:#000; font-family:monospace; font-size:13px;
                 }
-                h2, p { text-align: center; margin: 4px 0; }
-                h2 { font-size: 18px; }
-                .garis { border-top: 1px dashed #333; margin: 10px 0; }
-                table { width: 100%; border-collapse: collapse; }
-                td { padding: 5px 0; vertical-align: top; }
-                .angka { text-align: right; white-space: nowrap; }
-                .total { font-weight: bold; font-size: 14px; }
-                .ucapan { text-align: center; margin-top: 16px; }
-                small { color: #555; }
-                @media print {
-                    body { width: 100%; margin: 0; padding: 4mm; }
-                    @page { margin: 4mm; }
-                }
+                h2 { text-align:center; font-size:18px; margin:0 0 5px; }
+                .center { text-align:center; }
+                .garis { border-top:1px dashed #000; margin:9px 0; }
+                .baris { display:flex; justify-content:space-between; gap:8px; }
+                .meta { display:flex; justify-content:space-between; gap:8px; margin:5px 0; }
+                .item { margin:10px 0; }
+                .total { font-weight:bold; font-size:16px; }
+                .ucapan { text-align:center; margin-top:14px; }
+                @page { margin:4mm; }
+                @media print { body { width:100%; margin:0; padding:2mm; } }
             </style>
         </head>
         <body>
             <h2>RUMAH MAKAN BU PARTI</h2>
-            <p>Bukti Pemesanan & Pembayaran</p>
+            <div class="center">0813-3014-5017</div>
             <div class="garis"></div>
-            <p style="text-align:left">No. Transaksi: ${nomor}</p>
-            <p style="text-align:left">Tanggal: ${tanggal}</p>
+            <div class="meta"><span>No</span><span>${nomorTransaksi(t)}</span></div>
+            <div class="meta"><span>Tgl</span><span>${formatTanggalStruk(t.tanggal)}</span></div>
+            <div class="meta"><span>Pembeli</span><span>${t.namaPembeli || "Pelanggan"}</span></div>
+            <div class="meta"><span>No. WA</span><span>${t.waPembeli || "-"}</span></div>
             <div class="garis"></div>
-            <table>
-                ${rincian}
-            </table>
+            ${rincian}
             <div class="garis"></div>
-            <table>
-                <tr class="total"><td>TOTAL</td><td class="angka">${rupiah(t.total)}</td></tr>
-                <tr><td>Metode Pembayaran</td><td class="angka">${t.pembayaran}</td></tr>
-                <tr><td>Uang Diterima</td><td class="angka">${rupiah(t.uangDiterima)}</td></tr>
-                <tr><td>Kembalian</td><td class="angka">${rupiah(t.kembalian)}</td></tr>
-            </table>
+            <div class="baris"><span>Subtotal</span><span>${rupiah(t.total)}</span></div>
+            <div class="baris total"><span>TOTAL</span><span>${rupiah(t.total)}</span></div>
             <div class="garis"></div>
-            <p class="ucapan">Terima kasih atas kunjungan Anda.</p>
-            <p class="ucapan">Selamat menikmati 🙏</p>
-            <script>
-                window.onload = function() {
-                    window.focus();
-                    window.print();
-                };
-            <\/script>
+            <div class="meta"><span>Metode</span><span>${t.pembayaran}</span></div>
+            <div class="meta"><span>Uang diterima</span><span>${rupiah(t.uangDiterima)}</span></div>
+            <div class="meta"><span>Kembalian</span><span>${rupiah(t.kembalian)}</span></div>
+            <div class="garis"></div>
+            <div class="ucapan">Terima kasih</div>
         </body>
         </html>
     `);
     jendelaCetak.document.close();
+    jendelaCetak.onload = () => {
+        jendelaCetak.focus();
+        jendelaCetak.print();
+    };
 }
 
 // ======================================
@@ -878,6 +977,8 @@ function eksporExcel() {
                 "No",
                 "Tanggal",
                 "Waktu",
+                "Nama Pembeli",
+                "Nomor WhatsApp",
                 "Pesanan",
                 "Total",
                 "Pembayaran",
@@ -904,6 +1005,8 @@ function eksporExcel() {
                 i + 1,
                 tanggal,
                 waktu,
+                t.namaPembeli || "-",
+                t.waPembeli || "-",
                 pesanan,
                 Number(t.total || 0),
                 t.pembayaran || "-",
@@ -938,6 +1041,8 @@ function eksporExcel() {
             {wch:7},
             {wch:15},
             {wch:15},
+            {wch:22},
+            {wch:18},
             {wch:40},
             {wch:18},
             {wch:15},
