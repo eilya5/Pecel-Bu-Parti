@@ -775,37 +775,85 @@ function nomorTransaksi(t) {
     return "BP" + tanggal + String(t.id).slice(-5);
 }
 
-function teksBuktiTransaksi(t) {
-    const baris = t.pesanan.map(item =>
-        item.nama + "\\n" +
-        item.jumlah + " x " + rupiah(item.harga) +
-        " = " + rupiah(item.harga * item.jumlah)
-    ).join("\\n\\n");
+function buatGambarBukti(t) {
+    return new Promise((resolve, reject) => {
+        const lebar = 900;
+        const padding = 64;
+        const tinggiBaris = 48;
+        const tinggiItem = 104;
+        const tinggi = 760 + (t.pesanan.length * tinggiItem);
+        const canvas = document.createElement("canvas");
+        canvas.width = lebar;
+        canvas.height = tinggi;
+        const ctx = canvas.getContext("2d");
 
-    return [
-        "*RUMAH MAKAN BU PARTI*",
-        "Jl. / alamat rumah makan",
-        "Telp. 0813-3014-5017",
-        "--------------------------------",
-        "No. " + nomorTransaksi(t),
-        "Tgl. " + formatTanggalStruk(t.tanggal),
-        "Pembeli: " + (t.namaPembeli || "Pelanggan"),
-        "No. WA: " + (t.waPembeli || "-"),
-        "--------------------------------",
-        baris,
-        "--------------------------------",
-        "Subtotal: " + rupiah(t.total),
-        "*TOTAL: " + rupiah(t.total) + "*",
-        "Metode: " + t.pembayaran,
-        "Uang diterima: " + rupiah(t.uangDiterima),
-        "Kembalian: " + rupiah(t.kembalian),
-        "--------------------------------",
-        "Terima kasih telah berkunjung.",
-        "Kami tunggu kunjungan Anda kembali."
-    ].join("\\n");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, lebar, tinggi);
+        ctx.fillStyle = "#111111";
+        ctx.textBaseline = "middle";
+
+        function teks(value, x, y, size=34, bold=false, align="left") {
+            ctx.font = (bold ? "bold " : "") + size + "px Arial";
+            ctx.textAlign = align;
+            ctx.fillText(String(value), x, y);
+        }
+        function garis(y) {
+            ctx.save();
+            ctx.setLineDash([10, 8]);
+            ctx.strokeStyle = "#222222";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(padding, y);
+            ctx.lineTo(lebar-padding, y);
+            ctx.stroke();
+            ctx.restore();
+        }
+        function pasangan(label, value, y, bold=false, size=32) {
+            teks(label, padding, y, size, bold);
+            teks(value, lebar-padding, y, size, bold, "right");
+        }
+
+        let y = 76;
+        teks("RUMAH MAKAN BU PARTI", lebar/2, y, 48, true, "center");
+        y += 54;
+        teks("Telp. 0813-3014-5017", lebar/2, y, 30, false, "center");
+        y += 42;
+        garis(y); y += 48;
+
+        pasangan("No", nomorTransaksi(t), y); y += tinggiBaris;
+        pasangan("Tgl", formatTanggalStruk(t.tanggal), y); y += tinggiBaris;
+        pasangan("Pembeli", t.namaPembeli || "Pelanggan", y); y += tinggiBaris;
+        pasangan("No. WA", t.waPembeli || "-", y); y += 28;
+        garis(y); y += 48;
+
+        t.pesanan.forEach(item => {
+            teks(item.nama, padding, y, 34, true);
+            y += 44;
+            pasangan(item.jumlah + " x " + rupiah(item.harga),
+                rupiah(item.harga * item.jumlah), y, false, 31);
+            y += 38;
+        });
+
+        garis(y); y += 48;
+        pasangan("Subtotal", rupiah(t.total), y); y += tinggiBaris;
+        pasangan("TOTAL", rupiah(t.total), y, true, 40); y += 58;
+        garis(y); y += 48;
+        pasangan("Metode", t.pembayaran, y); y += tinggiBaris;
+        pasangan("Uang diterima", rupiah(t.uangDiterima), y); y += tinggiBaris;
+        pasangan("Kembalian", rupiah(t.kembalian), y); y += 28;
+        garis(y); y += 58;
+        teks("Terima kasih", lebar/2, y, 38, true, "center");
+        y += 48;
+        teks("Kami tunggu kunjungan Anda kembali.", lebar/2, y, 25, false, "center");
+
+        canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("Gagal membuat gambar bukti transaksi."));
+        }, "image/png");
+    });
 }
 
-function kirimWhatsApp(t) {
+async function kirimWhatsApp(t) {
     if (!t) {
         alert("Data transaksi tidak ditemukan.");
         return;
@@ -815,9 +863,37 @@ function kirimWhatsApp(t) {
         alert("Nomor WhatsApp pelanggan belum tersedia atau tidak valid.");
         return;
     }
-    const url = "https://wa.me/" + nomor + "?text=" +
-        encodeURIComponent(teksBuktiTransaksi(t));
-    window.open(url, "_blank");
+
+    try {
+        const blob = await buatGambarBukti(t);
+        const namaFile = "Bukti_Transaksi_" + nomorTransaksi(t) + ".png";
+        const file = new File([blob], namaFile, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            await navigator.share({
+                files: [file],
+                title: "Bukti Transaksi Rumah Makan Bu Parti",
+                text: "Bukti transaksi Rumah Makan Bu Parti. Silakan pilih kontak pelanggan di WhatsApp."
+            });
+        } else {
+            const urlGambar = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = urlGambar;
+            a.download = namaFile;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(urlGambar), 60000);
+
+            const pesan = "Berikut bukti transaksi Rumah Makan Bu Parti. Terima kasih telah berkunjung.";
+            window.open("https://wa.me/" + nomor + "?text=" + encodeURIComponent(pesan), "_blank");
+            alert("Gambar bukti sudah diunduh. Di WhatsApp, lampirkan gambar PNG yang baru diunduh lalu tekan Kirim.");
+        }
+    } catch (error) {
+        if (error && error.name === "AbortError") return;
+        console.error(error);
+        alert("Gagal menyiapkan gambar bukti transaksi. Silakan coba lagi.");
+    }
 }
 
 function cetakStruk(transaksiData) {
