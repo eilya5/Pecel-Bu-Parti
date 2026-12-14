@@ -126,13 +126,8 @@
         <form id="loginForm">
 
             <div class="form-group">
-                <label for="username">Username</label>
-                <input
-                    type="text"
-                    id="username"
-                    placeholder="Masukkan username"
-                    required
-                >
+                <label for="username">Email Pegawai</label>
+                <input type="email" id="username" placeholder="Masukkan email terdaftar" autocomplete="username" required>
             </div>
 
             <div class="form-group">
@@ -141,6 +136,7 @@
                     type="password"
                     id="password"
                     placeholder="Masukkan password"
+                    autocomplete="current-password"
                     required
                 >
             </div>
@@ -157,33 +153,34 @@
 
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // Username dan password yang telah ditentukan
-        const usernameBenar = "fachrul";
-        const passwordBenar = "12345678";
-
-        document.getElementById("loginForm").addEventListener("submit", function(event) {
+        const SUPABASE_URL = "https://wsdhmsyeqmlnwojhsbxp.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_8HiNfHeSCkxR2U_r6ccTUQ_CIQQBE1R";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        supabaseClient.auth.getSession().then(({ data }) => {
+            if (data.session) window.location.replace("dashboard.html");
+        });
+        document.getElementById("loginForm").addEventListener("submit", async function(event) {
             event.preventDefault();
-
-            const username = document.getElementById("username").value;
+            const email = document.getElementById("username").value.trim();
             const password = document.getElementById("password").value;
             const message = document.getElementById("message");
-
-            if (
-                username === usernameBenar &&
-                password === passwordBenar
-            ) {
-                message.style.color = "green";
-                message.textContent = "Login berhasil! Mengalihkan ke dashboard...";
-
-                window.location.href = "dashboard.html";
-
-            } else {
+            const button = this.querySelector("button[type='submit']");
+            button.disabled = true;
+            button.textContent = "Memeriksa...";
+            message.textContent = "Menghubungkan ke akun pegawai...";
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            button.disabled = false;
+            button.textContent = "Masuk";
+            if (error) {
                 message.style.color = "#b42318";
-                message.textContent = "Username atau password salah!";
+                message.textContent = "Login gagal. Periksa email, password, atau konfirmasi email akun.";
+                return;
             }
+            message.style.color = "green";
+            message.textContent = "Login berhasil! Mengalihkan ke dashboard...";
+            window.location.href = "dashboard.html";
         });
-    </script>
-
-</body>
+    </script></body>
 </html>
