@@ -11,7 +11,14 @@
 <script>
 const SUPABASE_URL = "https://wsdhmsyeqmlnwojhsbxp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8HiNfHeSCkxR2U_r6ccTUQ_CIQQBE1R";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+        storage: window.sessionStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+    }
+});
 let sesiPegawai = null;
 const pemeriksaanSesi = supabaseClient.auth.getSession().then(({data,error}) => {
     if (error || !data.session) { window.location.replace("login.html"); return null; }
