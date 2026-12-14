@@ -154,6 +154,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = "https://wsdhmsyeqmlnwojhsbxp.supabase.co";
         const SUPABASE_KEY = "sb_publishable_8HiNfHeSCkxR2U_r6ccTUQ_CIQQBE1R";
@@ -167,20 +168,12 @@
             const password = document.getElementById("password").value;
             const message = document.getElementById("message");
             const button = this.querySelector("button[type='submit']");
-            button.disabled = true;
-            button.textContent = "Memeriksa...";
-            message.textContent = "Menghubungkan ke akun pegawai...";
+            button.disabled = true; button.textContent = "Memeriksa...";
             const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            button.disabled = false;
-            button.textContent = "Masuk";
-            if (error) {
-                message.style.color = "#b42318";
-                message.textContent = "Login gagal. Periksa email, password, atau konfirmasi email akun.";
-                return;
-            }
-            message.style.color = "green";
-            message.textContent = "Login berhasil! Mengalihkan ke dashboard...";
-            window.location.href = "dashboard.html";
+            button.disabled = false; button.textContent = "Masuk";
+            if (error) { message.style.color="#b42318"; message.textContent="Login gagal. Periksa email, password, atau konfirmasi email akun."; return; }
+            message.style.color="green"; message.textContent="Login berhasil! Mengalihkan...";
+            window.location.href="dashboard.html";
         });
-    </script></body>
+    </script>body>
 </html>
