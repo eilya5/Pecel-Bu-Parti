@@ -286,6 +286,7 @@ footer {
     <div class="judul">
         <h1>Dashboard Kasir</h1>
         <p id="tanggalHariIni"></p>
+        <p id="identitasKasir" style="margin-top:6px;font-weight:bold;color:#70452d;"></p>
     </div>
 
     <!-- RINGKASAN -->
@@ -446,10 +447,10 @@ let transaksiTerakhir = null;
 let transaksi = JSON.parse(localStorage.getItem("transaksiBuParti") || "[]");
 
 function transaksiDariDatabase(r) {
- return {id:Number(r.id),nomorTransaksi:r.nomor_transaksi,tanggal:r.tanggal,namaPembeli:r.nama_pembeli||"",waPembeli:r.wa_pembeli||"",pesanan:Array.isArray(r.pesanan)?r.pesanan:[],total:Number(r.total||0),pembayaran:r.pembayaran||"",uangDiterima:Number(r.uang_diterima??r.total??0),kembalian:Number(r.kembalian||0)};
+ return {id:Number(r.id),nomorTransaksi:r.nomor_transaksi,tanggal:r.tanggal,namaPembeli:r.nama_pembeli||"",waPembeli:r.wa_pembeli||"",pesanan:Array.isArray(r.pesanan)?r.pesanan:[],total:Number(r.total||0),pembayaran:r.pembayaran||"",uangDiterima:Number(r.uang_diterima??r.total??0),kembalian:Number(r.kembalian||0),kasirId:r.kasir_id||null,kasirEmail:r.kasir_email||"-"};
 }
 function transaksiKeDatabase(t) {
- return {id:Number(t.id)||Date.now(),nomor_transaksi:t.nomorTransaksi||t.nomor_transaksi||null,tanggal:t.tanggal||new Date().toISOString(),nama_pembeli:t.namaPembeli||t.nama_pembeli||"",wa_pembeli:t.waPembeli||t.wa_pembeli||"",pesanan:Array.isArray(t.pesanan)?t.pesanan:[],total:Number(t.total||0),pembayaran:t.pembayaran||"",uang_diterima:Number(t.uangDiterima??t.uang_diterima??t.total??0),kembalian:Number(t.kembalian||0)};
+ return {id:Number(t.id)||Date.now(),nomor_transaksi:t.nomorTransaksi||t.nomor_transaksi||null,tanggal:t.tanggal||new Date().toISOString(),nama_pembeli:t.namaPembeli||t.nama_pembeli||"",wa_pembeli:t.waPembeli||t.wa_pembeli||"",pesanan:Array.isArray(t.pesanan)?t.pesanan:[],total:Number(t.total||0),pembayaran:t.pembayaran||"",uang_diterima:Number(t.uangDiterima??t.uang_diterima??t.total??0),kembalian:Number(t.kembalian||0),kasir_id:t.kasirId||null,kasir_email:t.kasirEmail||"-"};
 }
 async function muatTransaksiDariSupabase() {
  const {data,error}=await supabaseClient.from("transaksi_bu_parti").select("*").order("tanggal",{ascending:true});
@@ -614,6 +615,11 @@ function tampilkanKeranjang() {
 // ======================================
 
 function hitungKembalian() {
+    if (!sesiPegawai || !sesiPegawai.user) {
+        alert("Sesi login tidak ditemukan. Silakan login kembali.");
+        window.location.replace("login.html");
+        return;
+    }
     const total = hitungTotal();
     const metode = document.getElementById("pembayaran").value;
     const uang = Number(document.getElementById("uangDiterima").value);
@@ -693,7 +699,9 @@ async function simpanTransaksi() {
         total:total,
         pembayaran:metode,
         uangDiterima:metode === "Tunai" ? uang : total,
-        kembalian:metode === "Tunai" ? uang-total : 0
+        kembalian:metode === "Tunai" ? uang-total : 0,
+        kasirId:sesiPegawai.user.id,
+        kasirEmail:sesiPegawai.user.email || "Kasir"
     };
 
     const tombolSimpan=document.querySelector(".btn-simpan");
@@ -989,6 +997,7 @@ function cetakStruk(transaksiData) {
             <div class="garis"></div>
             <div class="meta"><span>No</span><span>${nomorTransaksi(t)}</span></div>
             <div class="meta"><span>Tgl</span><span>${formatTanggalStruk(t.tanggal)}</span></div>
+            <div class="meta"><span>Kasir</span><span>${t.kasirEmail || "-"}</span></div>
             <div class="meta"><span>Pembeli</span><span>${t.namaPembeli || "Pelanggan"}</span></div>
             <div class="meta"><span>No. WA</span><span>${t.waPembeli || "-"}</span></div>
             <div class="garis"></div>
@@ -1097,6 +1106,7 @@ function eksporExcel() {
                 "Nomor Transaksi",
                 "Tanggal",
                 "Waktu",
+                "Nama Kasir",
                 "Nama Pembeli",
                 "Nomor WhatsApp",
                 "Pesanan",
@@ -1126,6 +1136,7 @@ function eksporExcel() {
                 nomorTransaksi(t),
                 tanggal,
                 waktu,
+                t.kasirEmail || "-",
                 t.namaPembeli || "-",
                 t.waPembeli || "-",
                 pesanan,
@@ -1163,6 +1174,7 @@ function eksporExcel() {
             {wch:24},
             {wch:15},
             {wch:15},
+            {wch:24},
             {wch:22},
             {wch:18},
             {wch:40},
@@ -1231,6 +1243,8 @@ function eksporExcel() {
 function muatDashboard() {
 
     tampilkanTanggal();
+    const identitas = document.getElementById("identitasKasir");
+    if (identitas && sesiPegawai && sesiPegawai.user) identitas.textContent = "Login sebagai: " + (sesiPegawai.user.email || "Kasir");
     isiPilihanMenu();
     tampilkanKeranjang();
     tampilkanRiwayat();
