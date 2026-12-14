@@ -376,12 +376,6 @@ footer {
         </div>
     </section>
 
-    <section class="panel">
-        <h2>Backup dan Migrasi Transaksi Lama</h2>
-        <p style="margin-bottom:12px;line-height:1.6;">Gunakan tombol ini pada laptop yang menyimpan riwayat transaksi lama. Data lokal tidak dihapus; transaksi yang belum ada di database akan disalin ke Supabase.</p>
-        <button class="btn-excel" id="tombolMigrasi" onclick="migrasikanTransaksiLokal()">Migrasikan Transaksi Lama dari Perangkat Ini</button>
-        <p id="statusMigrasi" style="margin-top:12px;" aria-live="polite"></p>
-    </section>
     <!-- EKSPOR EXCEL -->
     <section class="panel">
         <div style="max-width:300px;margin-bottom:15px;">
@@ -456,22 +450,6 @@ async function muatTransaksiDariSupabase() {
  transaksi=(data||[]).map(transaksiDariDatabase);
  localStorage.setItem("transaksiBuParti",JSON.stringify(transaksi));
  tampilkanRiwayat(); tampilkanRingkasan();
-}
-async function migrasikanTransaksiLokal() {
- const btn=document.getElementById("tombolMigrasi"), status=document.getElementById("statusMigrasi");
- const arsip=JSON.parse(localStorage.getItem("transaksiBuParti")||"[]");
- if(!arsip.length){status.textContent="Tidak ditemukan transaksi lokal pada perangkat ini.";return;}
- btn.disabled=true; status.textContent="Memeriksa transaksi lama...";
- try {
-  const {data:remote,error:readError}=await supabaseClient.from("transaksi_bu_parti").select("id");
-  if(readError) throw readError;
-  const ids=new Set((remote||[]).map(x=>String(x.id)));
-  const baru=arsip.filter(t=>!ids.has(String(t.id)));
-  if(baru.length){const {error}=await supabaseClient.from("transaksi_bu_parti").insert(baru.map(transaksiKeDatabase));if(error)throw error;}
-  await muatTransaksiDariSupabase();
-  status.textContent=baru.length?baru.length+" transaksi berhasil dimigrasikan. Arsip lokal tetap tersimpan.":"Semua transaksi lokal sudah ada di database.";
- } catch(e){console.error(e);status.textContent="Migrasi gagal: "+(e.message||"Periksa koneksi dan izin database.");}
- finally{btn.disabled=false;}
 }
 function aktifkanSinkronisasiRealtime() {
  supabaseClient.channel("transaksi-bu-parti-realtime").on("postgres_changes",{event:"*",schema:"public",table:"transaksi_bu_parti"},async()=>{try{await muatTransaksiDariSupabase();}catch(e){console.error(e);}}).subscribe();
