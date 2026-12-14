@@ -175,7 +175,14 @@
     <script>
         const SUPABASE_URL = "https://wsdhmsyeqmlnwojhsbxp.supabase.co";
         const SUPABASE_KEY = "sb_publishable_8HiNfHeSCkxR2U_r6ccTUQ_CIQQBE1R";
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+            auth: {
+                storage: window.sessionStorage,
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
         supabaseClient.auth.getSession().then(({ data }) => {
             if (data.session) window.location.replace("dashboard.html");
         });
