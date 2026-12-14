@@ -373,6 +373,7 @@ footer {
                     <tr>
                         <th>Nomor Transaksi</th>
                         <th>Waktu</th>
+                        <th>Kasir</th>
                         <th>Pesanan</th>
                         <th>Total</th>
                         <th>Pembayaran</th>
@@ -751,7 +752,7 @@ function tampilkanRiwayat() {
     if (dataHariIni.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="5" class="kosong">
+                <td colspan="6" class="kosong">
                     Belum ada transaksi hari ini.
                 </td>
             </tr>
@@ -769,7 +770,7 @@ function tampilkanRiwayat() {
 
         const tr = document.createElement("tr");
 
-        [nomorTransaksi(t), waktu, pesanan, rupiah(t.total), t.pembayaran]
+        [nomorTransaksi(t), waktu, t.kasirEmail || "-", pesanan, rupiah(t.total), t.pembayaran]
             .forEach(nilai => {
                 const td = document.createElement("td");
                 td.textContent = nilai;
@@ -830,7 +831,7 @@ function buatGambarBukti(t) {
         const padding = 64;
         const tinggiBaris = 48;
         const tinggiItem = 104;
-        const tinggi = 760 + (t.pesanan.length * tinggiItem);
+        const tinggi = 820 + (t.pesanan.length * tinggiItem);
         const canvas = document.createElement("canvas");
         canvas.width = lebar;
         canvas.height = tinggi;
@@ -871,6 +872,7 @@ function buatGambarBukti(t) {
 
         pasangan("No", nomorTransaksi(t), y); y += tinggiBaris;
         pasangan("Tgl", formatTanggalStruk(t.tanggal), y); y += tinggiBaris;
+        pasangan("Kasir", t.kasirEmail || "-", y); y += tinggiBaris;
         pasangan("Pembeli", t.namaPembeli || "Pelanggan", y); y += tinggiBaris;
         pasangan("No. WA", t.waPembeli || "-", y); y += 28;
         garis(y); y += 48;
