@@ -447,6 +447,11 @@ let transaksiTerakhir = null;
 
 let transaksi = JSON.parse(localStorage.getItem("transaksiBuParti") || "[]");
 
+function namaTampilanKasir(email) {
+    if (!email || email === "-") return "-";
+    return String(email).split("@")[0];
+}
+
 function transaksiDariDatabase(r) {
  return {id:Number(r.id),nomorTransaksi:r.nomor_transaksi,tanggal:r.tanggal,namaPembeli:r.nama_pembeli||"",waPembeli:r.wa_pembeli||"",pesanan:Array.isArray(r.pesanan)?r.pesanan:[],total:Number(r.total||0),pembayaran:r.pembayaran||"",uangDiterima:Number(r.uang_diterima??r.total??0),kembalian:Number(r.kembalian||0),kasirId:r.kasir_id||null,kasirEmail:r.kasir_email||"-"};
 }
@@ -770,7 +775,7 @@ function tampilkanRiwayat() {
 
         const tr = document.createElement("tr");
 
-        [nomorTransaksi(t), waktu, t.kasirEmail || "-", pesanan, rupiah(t.total), t.pembayaran]
+        [nomorTransaksi(t), waktu, namaTampilanKasir(t.kasirEmail), pesanan, rupiah(t.total), t.pembayaran]
             .forEach(nilai => {
                 const td = document.createElement("td");
                 td.textContent = nilai;
@@ -872,7 +877,7 @@ function buatGambarBukti(t) {
 
         pasangan("No", nomorTransaksi(t), y); y += tinggiBaris;
         pasangan("Tgl", formatTanggalStruk(t.tanggal), y); y += tinggiBaris;
-        pasangan("Kasir", t.kasirEmail || "-", y); y += tinggiBaris;
+        pasangan("Kasir", namaTampilanKasir(t.kasirEmail), y); y += tinggiBaris;
         pasangan("Pembeli", t.namaPembeli || "Pelanggan", y); y += tinggiBaris;
         pasangan("No. WA", t.waPembeli || "-", y); y += 28;
         garis(y); y += 48;
@@ -999,7 +1004,7 @@ function cetakStruk(transaksiData) {
             <div class="garis"></div>
             <div class="meta"><span>No</span><span>${nomorTransaksi(t)}</span></div>
             <div class="meta"><span>Tgl</span><span>${formatTanggalStruk(t.tanggal)}</span></div>
-            <div class="meta"><span>Kasir</span><span>${t.kasirEmail || "-"}</span></div>
+            <div class="meta"><span>Kasir</span><span>${namaTampilanKasir(t.kasirEmail)}</span></div>
             <div class="meta"><span>Pembeli</span><span>${t.namaPembeli || "Pelanggan"}</span></div>
             <div class="meta"><span>No. WA</span><span>${t.waPembeli || "-"}</span></div>
             <div class="garis"></div>
@@ -1138,7 +1143,7 @@ function eksporExcel() {
                 nomorTransaksi(t),
                 tanggal,
                 waktu,
-                t.kasirEmail || "-",
+                namaTampilanKasir(t.kasirEmail),
                 t.namaPembeli || "-",
                 t.waPembeli || "-",
                 pesanan,
@@ -1246,7 +1251,7 @@ function muatDashboard() {
 
     tampilkanTanggal();
     const identitas = document.getElementById("identitasKasir");
-    if (identitas && sesiPegawai && sesiPegawai.user) identitas.textContent = "Login sebagai: " + (sesiPegawai.user.email || "Kasir");
+    if (identitas && sesiPegawai && sesiPegawai.user) identitas.textContent = "Login sebagai: " + (namaTampilanKasir(sesiPegawai.user.email) || "Kasir");
     isiPilihanMenu();
     tampilkanKeranjang();
     tampilkanRiwayat();
