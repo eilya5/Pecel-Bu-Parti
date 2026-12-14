@@ -449,7 +449,8 @@ let transaksi = JSON.parse(localStorage.getItem("transaksiBuParti") || "[]");
 
 function namaTampilanKasir(email) {
     if (!email || email === "-") return "-";
-    return String(email).split("@")[0];
+    const nama = String(email).split("@")[0].replace(/[^a-zA-Z]/g, "");
+    return nama || "-";
 }
 
 function transaksiDariDatabase(r) {
